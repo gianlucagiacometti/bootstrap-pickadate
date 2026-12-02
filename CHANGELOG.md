@@ -2,6 +2,29 @@ Bootstrap Pickadate
 ===================
 
 
+Version 5.3.2 (2026-12-02, Bootstrap 5.3.x)
+===========================================
+
+### Fixed
+
+- Fixed month and year selectors closing immediately when used inside Bootstrap modals due to focus trap interference.
+- Fixed calendar dropdown positioning inside scrollable Bootstrap modals.
+- Fixed calendar dropdown lifecycle when the owning modal is dismissed.
+
+### Changed
+
+- Calendar dropdowns are now appended to their owning modal when applicable, rather than always being appended to the document body.
+- Modal-contained calendars use fixed positioning with viewport-relative coordinates.
+- Modal event listeners are removed when the picker is closed.
+- Updated the component version to `5.3.2`.
+
+### Notes
+
+- Bootstrap modal focus management remains fully enabled.
+- Standalone calendar positioning and existing date selection behaviour are preserved.
+- No API, stylesheet, locale, or dependency changes are required.
+
+
 Version 5.3.1 (2026-08-19, Bootstrap 5.3.x)
 ===========================================
 
