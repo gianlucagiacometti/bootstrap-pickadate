@@ -626,6 +626,7 @@
             this.viewDate = startOfDay(new Date());
             this.lastValue = "";
             this.isOpen = false;
+            this.dropdownModal = null;
             this.silent = false;
             this.destroyed = false;
             this.bound = {};
@@ -807,6 +808,11 @@
             this.bound.documentMouseDown = this.handleDocumentMouseDown.bind(this);
             this.bound.resize = this.positionDropdown.bind(this);
             this.bound.scroll = this.positionDropdown.bind(this);
+            this.bound.modalHide = function(event) {
+                if (event.target === this.dropdownModal) {
+                    this.close();
+                }
+            }.bind(this);
 
             this.input.setAttribute("autocomplete", "off");
 
@@ -907,7 +913,7 @@
             body.appendChild(monthsWrapper);
             body.appendChild(footer);
             dropdown.appendChild(body);
-            document.body.appendChild(dropdown);
+            (this.input.closest(".modal") || document.body).appendChild(dropdown);
 
             this.elements.dropdown = dropdown;
             this.elements.body = body;
@@ -1246,7 +1252,28 @@
             if (this.destroyed || this.input.disabled || this.input.hasAttribute("disabled")) {
                 return;
             }
-        
+
+            // Keep the calendar inside the modal's focus trap, but outside its scrollable dialog.
+            const modal = this.input.closest(".modal");
+            const container = modal || document.body;
+            const dropdown = this.elements.dropdown;
+
+            if (this.dropdownModal && this.dropdownModal !== modal) {
+                this.dropdownModal.removeEventListener("hide.bs.modal", this.bound.modalHide);
+            }
+
+            this.dropdownModal = modal;
+
+            if (dropdown.parentNode !== container) {
+                container.appendChild(dropdown);
+            }
+
+            dropdown.classList.toggle("position-fixed", Boolean(modal));
+
+            if (modal) {
+                modal.addEventListener("hide.bs.modal", this.bound.modalHide);
+            }
+
             this.isOpen = true;
             this.updateCalendar();
             this.elements.dropdown.classList.add("show");
@@ -1266,6 +1293,11 @@
             document.removeEventListener("mousedown", this.bound.documentMouseDown);
             window.removeEventListener("resize", this.bound.resize);
             window.removeEventListener("scroll", this.bound.scroll, true);
+
+            if (this.dropdownModal) {
+                this.dropdownModal.removeEventListener("hide.bs.modal", this.bound.modalHide);
+                this.dropdownModal = null;
+            }
         }
 
         positionDropdown() {
@@ -1276,8 +1308,9 @@
             const rect = this.input.getBoundingClientRect();
             const group = this.input.closest(".input-group");
             const groupRect = group ? group.getBoundingClientRect() : rect;
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+            // A modal-owned calendar uses viewport coordinates; a body-owned one uses document coordinates.
+            const scrollTop = this.dropdownModal ? 0 : (window.pageYOffset || document.documentElement.scrollTop);
+            const scrollLeft = this.dropdownModal ? 0 : (window.pageXOffset || document.documentElement.scrollLeft);
             const defaultWidth = this.isIntervalMode() ? "max-content" : "22rem";
             const dropdownWidth = this.options.dropdownWidth || defaultWidth;
 
