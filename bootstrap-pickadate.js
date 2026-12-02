@@ -2042,7 +2042,7 @@
     }
 
     bsPickadate.defaultLocale = DEFAULT_LOCALE;
-    bsPickadate.version = "5.3.1";
+    bsPickadate.version = "5.3.2";
 
     function initialiseInput(input) {
         if (!input || input[COMPONENT_PROPERTY]) {
